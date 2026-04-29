@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products & Services — Augmata</title>
+  <link rel="icon" type="image/png" href="images/favicon/favicon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <!-- Swiper -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['attribute', '[data-theme="dark"]'],
+      theme: { extend: {
+        fontFamily: { display: ['Syne','sans-serif'], body: ['DM Sans','sans-serif'] },
+        colors: { brand: { 500:'#23a36d', 600:'#178457', 400:'#47be87' } }
+      }}
+    }
+  </script>
+  <style>
+    [data-theme="dark"]  { --bg:#0b1118;--bg2:#111a24;--bg3:#162030;--surface:#1a2a3a;--border:rgba(255,255,255,.07);--text:#e8edf2;--muted:#7a92a8;--accent:#23a36d;--accent2:#47be87;--glow:rgba(35,163,109,.35); }
+    [data-theme="light"] { --bg:#f4f7fb;--bg2:#ffffff;--bg3:#eaf1f8;--surface:#ffffff;--border:rgba(0,0,0,.08);--text:#0d1b2a;--muted:#5a7080;--accent:#178457;--accent2:#23a36d;--glow:rgba(23,132,87,.2); }
+    *{ transition: background-color .3s,color .3s,border-color .3s; }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; }
+    h1,h2,h3,h4,h5{ font-family:'Syne',sans-serif; }
+    ::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:var(--bg)} ::-webkit-scrollbar-thumb{background:var(--accent);border-radius:99px}
+    body::before{ content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4; }
+    .fade-up{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+    .fade-up.visible{opacity:1;transform:translateY(0)}
+    #navbar{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(20px) saturate(180%);background:rgba(11,17,24,.75);border-bottom:1px solid var(--border);transition:all .3s}
+    [data-theme="light"] #navbar{background:rgba(244,247,251,.85)}
+    .btn-glow{background:var(--accent);color:#fff;padding:.75rem 2rem;border-radius:9999px;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:.05em;transition:all .3s;box-shadow:0 0 25px var(--glow)}
+    .btn-glow:hover{background:var(--accent2);box-shadow:0 0 45px var(--glow);transform:translateY(-2px)}
+    .btn-outline{border:1px solid var(--accent);color:var(--accent);padding:.75rem 2rem;border-radius:9999px;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:.05em;transition:all .3s}
+    .btn-outline:hover{background:var(--accent);color:#fff;box-shadow:0 0 30px var(--glow);transform:translateY(-2px)}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;transition:all .4s}
+    .card:hover{border-color:var(--accent);box-shadow:0 8px 40px var(--glow);transform:translateY(-6px)}
+    .section-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);background:rgba(35,163,109,.12);border:1px solid rgba(35,163,109,.3);border-radius:9999px;padding:.35rem 1rem;margin-bottom:1.25rem}
+    .divider{width:4rem;height:3px;background:linear-gradient(90deg,var(--accent),transparent);border-radius:9999px;margin:.75rem 0 1.5rem}
+    .tab-btn{padding:.6rem 1.5rem;border-radius:9999px;font-family:'Syne',sans-serif;font-weight:700;font-size:.875rem;transition:all .3s;border:1px solid var(--border);color:var(--muted)}
+    .tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 0 20px var(--glow)}
+    .product-card{background:var(--surface);border:1px solid var(--border);border-radius:1.5rem;overflow:hidden;transition:all .4s;display:none}
+    .product-card.show{display:block}
+    .product-card:hover{border-color:var(--accent);box-shadow:0 12px 50px var(--glow);transform:translateY(-8px)}
+    /* Swiper custom */
+    .swiper-slide{height:auto}
+    .swiper-pagination-bullet{background:var(--muted);opacity:.5}
+    .swiper-pagination-bullet-active{background:var(--accent) !important;opacity:1}
+    .swiper-button-next,.swiper-button-prev{color:var(--accent) !important}
+    .swiper-button-next::after,.swiper-button-prev::after{font-size:1.1rem !important}
+    #mobile-menu{display:none}
+    #mobile-menu.open{display:block}
+    /* Hero banner */
+    .page-hero{position:relative;min-height:50vh;display:flex;align-items:center;overflow:hidden}
+    .orb{position:absolute;border-radius:50%;filter:blur(80px);animation:float 8s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(1.05)}}
+    /* Feature list */
+    .feature-check{display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--muted)}
+    .feature-check i{color:var(--accent);font-size:.75rem}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <img src="images/logo/logo.png" alt="Augmata" class="h-9" onerror="this.style.display='none'"/>
+      <span class="font-display font-bold text-lg" style="color:var(--text)">augmata</span>
+    </a>
+    <ul class="hidden md:flex items-center gap-8 text-sm font-medium" style="color:var(--muted)">
+      <li><a href="index.html" class="hover:text-[var(--accent)] transition-colors">Home</a></li>
+      <li><a href="index.html#about" class="hover:text-[var(--accent)] transition-colors">About Us</a></li>
+      <li><a href="products.html" class="transition-colors font-semibold" style="color:var(--accent)">Products & Services</a></li>
+      <li><a href="index.html#contact" class="hover:text-[var(--accent)] transition-colors">Contact</a></li>
+      <li><a href="index.html#quality" class="hover:text-[var(--accent)] transition-colors">Quality & Security</a></li>
+      <li><a href="careers.html" class="hover:text-[var(--accent)] transition-colors">Careers</a></li>
+    </ul>
+    <div class="flex items-center gap-3">
+      <button id="theme-toggle" class="w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110" style="background:var(--bg3); color:var(--muted)">
+        <i class="fas fa-moon text-sm" id="theme-icon"></i>
+      </button>
+      <a href="index.html#contact" class="btn-glow text-sm hidden md:inline-flex">Get Started</a>
+      <button id="hamburger" class="md:hidden w-9 h-9 flex flex-col gap-1.5 items-center justify-center">
+        <span class="w-5 h-0.5 rounded" style="background:var(--text)"></span>
+        <span class="w-5 h-0.5 rounded" style="background:var(--text)"></span>
+        <span class="w-5 h-0.5 rounded" style="background:var(--text)"></span>
+      </button>
+    </div>
+  </div>
+  <div id="mobile-menu" style="background:var(--bg2); border-top:1px solid var(--border)">
+    <ul class="px-6 py-4 flex flex-col gap-4 text-sm font-medium" style="color:var(--muted)">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html#about">About Us</a></li>
+      <li><a href="products.html" style="color:var(--accent)">Products & Services</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+      <li><a href="careers.html">Careers</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<section class="page-hero pt-24" style="background:var(--bg)">
+  <div class="orb w-80 h-80 opacity-20" style="background:var(--accent); top:-5rem; right:-5rem;"></div>
+  <div class="orb w-64 h-64 opacity-10" style="background:#1e6fa0; bottom:-3rem; left:-4rem; animation-delay:4s;"></div>
+  <div class="absolute inset-0" style="background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;pointer-events:none"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-6 py-20 text-center">
+    <div class="section-tag mx-auto mb-4">Products & Services</div>
+    <h1 class="text-5xl md:text-6xl font-display font-extrabold leading-tight mb-6" style="color:var(--text)">
+      Tailored Solutions for<br/><span style="color:var(--accent)">Every Industry</span>
+    </h1>
+    <p class="max-w-2xl mx-auto text-lg" style="color:var(--muted)">
+      From health information systems to smart transport management, Augmata delivers future-ready technology that drives real results.
+    </p>
+  </div>
+</section>
+
+<!-- FEATURED SLIDER -->
+<section class="py-16" style="background:var(--bg2)">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="section-tag mx-auto text-center fade-up">Featured Solutions</div>
+    <div class="swiper featuredSwiper mt-8">
+      <div class="swiper-wrapper">
+        <!-- Slide 1 -->
+        <div class="swiper-slide">
+          <div class="rounded-2xl overflow-hidden relative" style="background:var(--bg3); border:1px solid var(--border); min-height:340px">
+            <img src="images/banners/banner1.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20" onerror="this.style.display='none'"/>
+            <div class="relative z-10 p-10 flex flex-col md:flex-row items-center gap-10">
+              <div class="w-24 h-24 rounded-3xl flex items-center justify-center flex-shrink-0" style="background:var(--accent)">
+                <i class="fas fa-heartbeat text-4xl text-white"></i>
+              </div>
+              <div>
+                <div class="section-tag mb-3">Health IT</div>
+                <h2 class="text-3xl font-display font-bold mb-3" style="color:var(--text)">Health Information Technology System</h2>
+                <p class="text-base mb-5" style="color:var(--muted)">A comprehensive, interoperable EHR and clinical management platform designed for hospitals, clinics, and health networks in the Philippines.</p>
+                <a href="index.html#contact" class="btn-glow inline-block text-sm">Request Demo</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Slide 2 -->
+        <div class="swiper-slide">
+          <div class="rounded-2xl overflow-hidden relative" style="background:var(--bg3); border:1px solid var(--border); min-height:340px">
+            <img src="images/banners/banner2.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20" onerror="this.style.display='none'"/>
+            <div class="relative z-10 p-10 flex flex-col md:flex-row items-center gap-10">
+              <div class="w-24 h-24 rounded-3xl flex items-center justify-center flex-shrink-0" style="background:var(--accent)">
+                <i class="fas fa-ticket-alt text-4xl text-white"></i>
+              </div>
+              <div>
+                <div class="section-tag mb-3">Booking Systems</div>
+                <h2 class="text-3xl font-display font-bold mb-3" style="color:var(--text)">Online Bus & Ferry Booking Platform</h2>
+                <p class="text-base mb-5" style="color:var(--muted)">End-to-end digital ticketing with branded mobile apps, real-time seat availability, and integrated payment gateways for transport operators.</p>
+                <a href="index.html#contact" class="btn-glow inline-block text-sm">Request Demo</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="swiper-slide">
+          <div class="rounded-2xl overflow-hidden relative" style="background:var(--bg3); border:1px solid var(--border); min-height:340px">
+            <img src="images/banners/banner3.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20" onerror="this.style.display='none'"/>
+            <div class="relative z-10 p-10 flex flex-col md:flex-row items-center gap-10">
+              <div class="w-24 h-24 rounded-3xl flex items-center justify-center flex-shrink-0" style="background:var(--accent)">
+                <i class="fas fa-hotel text-4xl text-white"></i>
+              </div>
+              <div>
+                <div class="section-tag mb-3">Hospitality Tech</div>
+                <h2 class="text-3xl font-display font-bold mb-3" style="color:var(--text)">Hotel Booking & Property Management System</h2>
+                <p class="text-base mb-5" style="color:var(--muted)">Full-suite property management with online booking engine, channel manager, and guest experience tools for hospitality businesses.</p>
+                <a href="index.html#contact" class="btn-glow inline-block text-sm">Request Demo</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="swiper-pagination mt-6"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TABS + PRODUCT GRID -->
+<section class="py-24" style="background:var(--bg)">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-12 fade-up">
+      <div class="section-tag mx-auto">All Solutions</div>
+      <h2 class="text-4xl md:text-5xl font-display font-bold mt-2" style="color:var(--text)">Browse by <span style="color:var(--accent)">Category</span></h2>
+    </div>
+
+    <!-- Tab buttons -->
+    <div class="flex flex-wrap gap-3 justify-center mb-10">
+      <button class="tab-btn active" data-tab="all" onclick="filterProducts('all',this)">All</button>
+      <button class="tab-btn" data-tab="health" onclick="filterProducts('health',this)">Health IT</button>
+      <button class="tab-btn" data-tab="booking" onclick="filterProducts('booking',this)">Booking</button>
+      <button class="tab-btn" data-tab="transport" onclick="filterProducts('transport',this)">Transport</button>
+      <button class="tab-btn" data-tab="mobile" onclick="filterProducts('mobile',this)">Mobile Apps</button>
+      <button class="tab-btn" data-tab="iot" onclick="filterProducts('iot',this)">IoT & M2M</button>
+      <button class="tab-btn" data-tab="consultancy" onclick="filterProducts('consultancy',this)">Consultancy</button>
+    </div>
+
+    <!-- Products grid -->
+    <div id="products-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+      <!-- Health IT -->
+      <div class="product-card show fade-up" data-category="health">
+        <div class="h-48 flex items-center justify-center" style="background:linear-gradient(135deg, rgba(35,163,109,.2), rgba(30,111,160,.1))">
+          <img src="images/icon/health.png" alt="Health IT" class="h-20 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"/>
+          <i class="fas fa-heartbeat text-6xl hidden" style="color:var(--accent)"></i>
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color:var(--accent)">Health IT</span>
+          <h3 class="font-display font-bold text-xl mt-2 mb-3" style="color:var(--text)">Electronic Health Record System</h3>
+          <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">Comprehensive EHR platform with clinical decision support, patient management, and interoperability standards (HL7/FHIR).</p>
+          <div class="space-y-1.5 mb-6">
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Patient Registration & Scheduling</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Clinical Notes & Order Management</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Laboratory & Radiology Integration</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Billing & Revenue Cycle</div>
+          </div>
+          <a href="index.html#contact" class="btn-glow text-sm inline-block w-full text-center">Learn More</a>
+        </div>
+      </div>
+
+      <!-- Booking -->
+      <div class="product-card show fade-up" data-category="booking" style="transition-delay:.1s">
+        <div class="h-48 flex items-center justify-center" style="background:linear-gradient(135deg, rgba(35,163,109,.2), rgba(80,40,120,.1))">
+          <img src="images/icon/booking.png" alt="Booking" class="h-20 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"/>
+          <i class="fas fa-bus text-6xl hidden" style="color:var(--accent)"></i>
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color:var(--accent)">Booking</span>
+          <h3 class="font-display font-bold text-xl mt-2 mb-3" style="color:var(--text)">Bus & Ferry Booking System</h3>
+          <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">Online ticketing platform with real-time seat maps, mobile apps, and multi-payment gateway support for transport operators.</p>
+          <div class="space-y-1.5 mb-6">
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Real-time Seat Availability</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Branded Mobile App (iOS/Android)</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Online Payment Integration</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Operator Dashboard & Reports</div>
+          </div>
+          <a href="index.html#contact" class="btn-glow text-sm inline-block w-full text-center">Learn More</a>
+        </div>
+      </div>
+
+      <!-- Hotel -->
+      <div class="product-card show fade-up" data-category="booking" style="transition-delay:.2s">
+        <div class="h-48 flex items-center justify-center" style="background:linear-gradient(135deg, rgba(35,163,109,.2), rgba(160,100,30,.1))">
+          <img src="images/icon/hotel.png" alt="Hotel" class="h-20 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"/>
+          <i class="fas fa-hotel text-6xl hidden" style="color:var(--accent)"></i>
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color:var(--accent)">Hospitality</span>
+          <h3 class="font-display font-bold text-xl mt-2 mb-3" style="color:var(--text)">Hotel Management & Booking</h3>
+          <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">Property management system with online booking engine, channel manager integration, and comprehensive front desk tools.</p>
+          <div class="space-y-1.5 mb-6">
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Room Inventory Management</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Online Booking Engine</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Channel Manager (OTA Integration)</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Housekeeping & Maintenance</div>
+          </div>
+          <a href="index.html#contact" class="btn-glow text-sm inline-block w-full text-center">Learn More</a>
+        </div>
+      </div>
+
+      <!-- Transport -->
+      <div class="product-card show fade-up" data-category="transport" style="transition-delay:.15s">
+        <div class="h-48 flex items-center justify-center" style="background:linear-gradient(135deg, rgba(35,163,109,.2), rgba(30,80,160,.1))">
+          <img src="images/icon/transport.png" alt="Transport" class="h-20 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"/>
+          <i class="fas fa-truck text-6xl hidden" style="color:var(--accent)"></i>
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color:var(--accent)">Transport</span>
+          <h3 class="font-display font-bold text-xl mt-2 mb-3" style="color:var(--text)">Fleet & Transport Management</h3>
+          <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">End-to-end fleet management solution with GPS tracking, route optimization, driver management, and maintenance scheduling.</p>
+          <div class="space-y-1.5 mb-6">
+            <div class="feature-check"><i class="fas fa-check-circle"></i> GPS Real-time Tracking</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Route Optimization</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Driver Performance Monitoring</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Preventive Maintenance Alerts</div>
+          </div>
+          <a href="index.html#contact" class="btn-glow text-sm inline-block w-full text-center">Learn More</a>
+        </div>
+      </div>
+
+      <!-- Mobile Apps -->
+      <div class="product-card show fade-up" data-category="mobile" style="transition-delay:.2s">
+        <div class="h-48 flex items-center justify-center" style="background:linear-gradient(135deg, rgba(35,163,109,.2), rgba(120,30,160,.1))">
+          <img src="images/icon/mobile.png" alt="Mobile" class="h-20 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"/>
+          <i class="fas fa-mobile-alt text-6xl hidden" style="color:var(--accent)"></i>
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color:var(--accent)">Mobile</span>
+          <h3 class="font-display font-bold text-xl mt-2 mb-3" style="color:var(--text)">Branded Mobile App Development</h3>
+          <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">Cross-platform iOS and Android development with native performance, custom branding, and seamless backend integration.</p>
+          <div class="space-y-1.5 mb-6">
+            <div class="feature-check"><i class="fas fa-check-circle"></i> iOS & Android (Cross-platform)</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Custom UI/UX Design</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Push Notifications & Analytics</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> App Store Submission Support</div>
+          </div>
+          <a href="index.html#contact" class="btn-glow text-sm inline-block w-full text-center">Learn More</a>
+        </div>
+      </div>
+
+      <!-- IoT -->
+      <div class="product-card show fade-up" data-category="iot" style="transition-delay:.25s">
+        <div class="h-48 flex items-center justify-center" style="background:linear-gradient(135deg, rgba(35,163,109,.2), rgba(30,160,140,.1))">
+          <img src="images/icon/iot.png" alt="IoT" class="h-20 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"/>
+          <i class="fas fa-wifi text-6xl hidden" style="color:var(--accent)"></i>
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color:var(--accent)">IoT & M2M</span>
+          <h3 class="font-display font-bold text-xl mt-2 mb-3" style="color:var(--text)">IoT & Machine-to-Machine Platform</h3>
+          <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">Connected device management, sensor data platforms, and M2M communication solutions for smart buildings, factories, and infrastructure.</p>
+          <div class="space-y-1.5 mb-6">
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Device Management Platform</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Sensor Data Analytics</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Automated Alerts & Workflows</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Cloud & Edge Deployment</div>
+          </div>
+          <a href="index.html#contact" class="btn-glow text-sm inline-block w-full text-center">Learn More</a>
+        </div>
+      </div>
+
+      <!-- Web Dev -->
+      <div class="product-card show fade-up" data-category="consultancy" style="transition-delay:.1s">
+        <div class="h-48 flex items-center justify-center" style="background:linear-gradient(135deg, rgba(35,163,109,.2), rgba(160,30,60,.1))">
+          <i class="fas fa-code text-6xl" style="color:var(--accent)"></i>
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color:var(--accent)">Development</span>
+          <h3 class="font-display font-bold text-xl mt-2 mb-3" style="color:var(--text)">Bespoke Software Development</h3>
+          <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">Custom-built enterprise software, web applications, and APIs designed around your specific business processes and workflows.</p>
+          <div class="space-y-1.5 mb-6">
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Requirements Analysis & Design</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Agile Development Methodology</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> API Development & Integration</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Post-deployment Support</div>
+          </div>
+          <a href="index.html#contact" class="btn-glow text-sm inline-block w-full text-center">Learn More</a>
+        </div>
+      </div>
+
+      <!-- IT Consultancy -->
+      <div class="product-card show fade-up" data-category="consultancy" style="transition-delay:.2s">
+        <div class="h-48 flex items-center justify-center" style="background:linear-gradient(135deg, rgba(35,163,109,.2), rgba(30,100,160,.1))">
+          <i class="fas fa-comments text-6xl" style="color:var(--accent)"></i>
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color:var(--accent)">Consultancy</span>
+          <h3 class="font-display font-bold text-xl mt-2 mb-3" style="color:var(--text)">IT Strategy & Consultancy</h3>
+          <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">Strategic advisory, digital transformation roadmaps, and enterprise architecture planning from our team of experienced IT consultants.</p>
+          <div class="space-y-1.5 mb-6">
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Digital Transformation Strategy</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Enterprise Architecture Review</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> IT Infrastructure Planning</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Vendor & Technology Assessment</div>
+          </div>
+          <a href="index.html#contact" class="btn-glow text-sm inline-block w-full text-center">Learn More</a>
+        </div>
+      </div>
+
+      <!-- Web App -->
+      <div class="product-card show fade-up" data-category="mobile" style="transition-delay:.3s">
+        <div class="h-48 flex items-center justify-center" style="background:linear-gradient(135deg, rgba(35,163,109,.2), rgba(60,30,160,.1))">
+          <i class="fas fa-globe text-6xl" style="color:var(--accent)"></i>
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color:var(--accent)">Web</span>
+          <h3 class="font-display font-bold text-xl mt-2 mb-3" style="color:var(--text)">Web Application Development</h3>
+          <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">Responsive, high-performance web applications with modern frameworks, intuitive UX, and enterprise-grade security.</p>
+          <div class="space-y-1.5 mb-6">
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Responsive Design</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Progressive Web Apps (PWA)</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> SSO & Authentication</div>
+            <div class="feature-check"><i class="fas fa-check-circle"></i> Cloud Hosting & DevOps</div>
+          </div>
+          <a href="index.html#contact" class="btn-glow text-sm inline-block w-full text-center">Learn More</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS SLIDER -->
+<section class="py-24" style="background:var(--bg2)">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-12 fade-up">
+      <div class="section-tag mx-auto">Client Testimonials</div>
+      <h2 class="text-4xl font-display font-bold mt-2" style="color:var(--text)">What Our <span style="color:var(--accent)">Clients Say</span></h2>
+    </div>
+    <div class="swiper testimonialsSwiper">
+      <div class="swiper-wrapper pb-12">
+        <div class="swiper-slide">
+          <div class="card p-8 mx-2">
+            <div class="flex items-center gap-1 mb-4">
+              <i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i>
+            </div>
+            <p class="text-base italic leading-relaxed mb-6" style="color:var(--muted)">"Augmata transformed our hospital's operations. The HIS system reduced our administrative workload by 60% and significantly improved patient care coordination."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white" style="background:var(--accent)">MD</div>
+              <div>
+                <div class="font-display font-bold text-sm" style="color:var(--text)">Dr. Maria Dela Cruz</div>
+                <div class="text-xs" style="color:var(--muted)">Chief Medical Officer, Metro Hospital</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <div class="card p-8 mx-2">
+            <div class="flex items-center gap-1 mb-4">
+              <i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i>
+            </div>
+            <p class="text-base italic leading-relaxed mb-6" style="color:var(--muted)">"Our bus booking platform went live in 3 months. Augmata delivered exactly what they promised — on time, on budget, and exceeding our expectations."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white" style="background:var(--accent)">JS</div>
+              <div>
+                <div class="font-display font-bold text-sm" style="color:var(--text)">Jose Santos</div>
+                <div class="text-xs" style="color:var(--muted)">CEO, NorthBus Transport Corp.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <div class="card p-8 mx-2">
+            <div class="flex items-center gap-1 mb-4">
+              <i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i><i class="fas fa-star text-yellow-400 text-sm"></i>
+            </div>
+            <p class="text-base italic leading-relaxed mb-6" style="color:var(--muted)">"The IoT fleet management system has given us unprecedented visibility into our operations. We've reduced fuel costs by 25% in the first year alone."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white" style="background:var(--accent)">AL</div>
+              <div>
+                <div class="font-display font-bold text-sm" style="color:var(--text)">Ana Lopez</div>
+                <div class="text-xs" style="color:var(--muted)">VP Operations, Island Ferry Lines</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="swiper-pagination"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-24" style="background:var(--bg)">
+  <div class="max-w-3xl mx-auto px-6 text-center fade-up">
+    <div class="section-tag mx-auto">Get Started</div>
+    <h2 class="text-4xl md:text-5xl font-display font-bold mt-2 mb-6" style="color:var(--text)">Ready to Transform Your <span style="color:var(--accent)">Business?</span></h2>
+    <p class="text-lg mb-8" style="color:var(--muted)">Let's discuss how Augmata's solutions can drive efficiency and growth for your organization.</p>
+    <div class="flex flex-wrap gap-4 justify-center">
+      <a href="index.html#contact" class="btn-glow">Request a Demo</a>
+      <a href="careers.html" class="btn-outline">Join Our Team</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="background:var(--bg2); border-top:1px solid var(--border)">
+  <div class="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm" style="color:var(--muted)">
+    <div class="flex items-center gap-2">
+      <img src="images/logo/logo.png" alt="Augmata" class="h-7" onerror="this.style.display='none'"/>
+      <span class="font-display font-bold" style="color:var(--text)">augmata</span>
+    </div>
+    <p>© 2026 Augmata: Information Technology Solutions</p>
+    <div class="flex gap-4">
+      <a href="index.html" class="hover:text-[var(--accent)] transition-colors">Home</a>
+      <a href="careers.html" class="hover:text-[var(--accent)] transition-colors">Careers</a>
+      <a href="index.html#contact" class="hover:text-[var(--accent)] transition-colors">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Theme
+  const html = document.documentElement;
+  const themeIcon = document.getElementById('theme-icon');
+  function updateThemeIcon() {
+    themeIcon.className = html.getAttribute('data-theme')==='dark' ? 'fas fa-moon text-sm' : 'fas fa-sun text-sm';
+  }
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    localStorage.setItem('theme', isDark ? 'light' : 'dark');
+    updateThemeIcon();
+  });
+  const saved = localStorage.getItem('theme');
+  if (saved) { html.setAttribute('data-theme', saved); updateThemeIcon(); }
+
+  // Mobile menu
+  document.getElementById('hamburger').addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.toggle('open');
+  });
+
+  // Swiper - Featured
+  new Swiper('.featuredSwiper', {
+    loop: true,
+    autoplay: { delay: 4000, disableOnInteraction: false },
+    pagination: { el: '.featuredSwiper .swiper-pagination', clickable: true },
+    navigation: { nextEl: '.featuredSwiper .swiper-button-next', prevEl: '.featuredSwiper .swiper-button-prev' },
+  });
+
+  // Swiper - Testimonials
+  new Swiper('.testimonialsSwiper', {
+    loop: true,
+    slidesPerView: 1,
+    spaceBetween: 24,
+    autoplay: { delay: 5000 },
+    pagination: { el: '.testimonialsSwiper .swiper-pagination', clickable: true },
+    breakpoints: { 768: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }
+  });
+
+  // Tab filter
+  function filterProducts(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.product-card').forEach(card => {
+      if (tab === 'all' || card.getAttribute('data-category') === tab) {
+        card.classList.add('show');
+        card.style.animation = 'none';
+        card.offsetHeight;
+        card.style.animation = '';
+      } else {
+        card.classList.remove('show');
+      }
+    });
+  }
+
+  // Scroll fade
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
